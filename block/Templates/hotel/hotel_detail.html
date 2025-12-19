@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Trivago • {{ hotel.name }}{% endblock %}
+
+{% block content %}
+  <div class="row g-4">
+    <div class="col-12 col-lg-7">
+      <div class="card card-soft p-4">
+        <div class="cover mb-3" style="height:260px;"></div>
+
+        <div class="d-flex flex-column flex-md-row gap-2 justify-content-between">
+          <div>
+            <h1 class="h3 fw-bold mb-1">{{ hotel.name }}</h1>
+            <div class="muted">{{ hotel.city }}{% if hotel.address %} • {{ hotel.address }}{% endif %}</div>
+          </div>
+          <div class="text-md-end">
+            <span class="badge badge-soft rounded-pill me-1">Ücretsiz İptal</span>
+            <span class="badge bg-light text-dark border rounded-pill">7.9 / 10</span>
+          </div>
+        </div>
+
+        {% if hotel.description %}
+          <p class="mt-3 mb-0">{{ hotel.description }}</p>
+        {% else %}
+          <p class="mt-3 mb-0 muted">
+            Bu otel, merkezi konumu ve konforlu odalarıyla öne çıkar. Trivago üzerinden odaları karşılaştırıp hızlıca rezervasyon yapabilirsiniz.
+          </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+      <div class="card card-soft p-4">
+        <div class="fw-bold mb-2">Hızlı Bilgi</div>
+        <div class="d-flex justify-content-between border-bottom py-2">
+          <div class="muted">Şehir</div><div class="fw-semibold">{{ hotel.city }}</div>
+        </div>
+        <div class="d-flex justify-content-between border-bottom py-2">
+          <div class="muted">Check-in</div><div class="fw-semibold">{{ hotel.check_in_time|default:"—" }}</div>
+        </div>
+        <div class="d-flex justify-content-between py-2">
+          <div class="muted">Check-out</div><div class="fw-semibold">{{ hotel.check_out_time|default:"—" }}</div>
+        </div>
+
+        <div class="mt-3">
+          <a class="btn btn-primary pill w-100" href="#rooms">Odaları Gör</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="rooms" class="mt-4">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h2 class="h4 fw-bold mb-0">Odalar</h2>
+      <span class="muted small">Uygun odaları inceleyin</span>
+    </div>
+
+    {% if hotel.rooms.all %}
+      <div class="row g-4">
+        {% for r in hotel.rooms.all %}
+          {% if r.is_active %}
+          <div class="col-12">
+            <div class="card card-soft p-3">
+              <div class="row g-3 align-items-center">
+                <div class="col-12 col-md-4">
+                  <div class="cover" style="height:150px;"></div>
+                </div>
+                <div class="col-12 col-md-5">
+                  <div class="fw-bold fs-5">{{ r.name }}</div>
+                  <div class="muted small">
+                    Kapasite: {{ r.capacity }} kişi • Stok: {{ r.quantity }}
+                  </div>
+                </div>
+                <div class="col-12 col-md-3 text-md-end">
+                  <div class="fw-bold fs-4">{{ r.price_per_night }} ₺</div>
+                  <div class="muted small mb-2">gecelik fiyat</div>
+                  <div class="d-flex gap-2 justify-content-md-end">
+                    <a class="btn btn-outline-primary pill" href="{% url 'room_detail' r.id %}">Detay</a>
+                    <a class="btn btn-primary pill" href="{% url 'booking_create' r.id %}">Rezerve Et</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="bg-white border rounded-4 p-4">
+        <div class="fw-bold">Bu otelde oda yok</div>
+        <div class="muted">Admin panelden oda ekleyebilirsin.</div>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
